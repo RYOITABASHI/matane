@@ -1,0 +1,11 @@
+{
+  "personas": [
+    { "id": "aoi", "name": "藍沢アオイ", "description": "テスト用フィクスチャ", "tags": ["テスト"], "blind_spots": "テスト用フィクスチャ。人格本文はダミー。", "validation": "fixture" },
+    { "id": "kaede", "name": "秋野カエデ", "description": "テスト用フィクスチャ", "tags": ["テスト"], "blind_spots": "テスト用フィクスチャ。人格本文はダミー。", "validation": "fixture" },
+    { "id": "minato", "name": "港ミナト", "description": "テスト用フィクスチャ", "tags": ["テスト"], "blind_spots": "テスト用フィクスチャ。人格本文はダミー。", "validation": "fixture" },
+    { "id": "sora", "name": "空見ソラ", "description": "テスト用フィクスチャ", "tags": ["テスト"], "blind_spots": "テスト用フィクスチャ。人格本文はダミー。", "validation": "fixture" },
+    { "id": "tsumugi", "name": "織部ツムギ", "description": "テスト用フィクスチャ", "tags": ["テスト"], "blind_spots": "テスト用フィクスチャ。人格本文はダミー。", "validation": "fixture" },
+    { "id": "ren", "name": "蓮見レン", "description": "テスト用フィクスチャ", "tags": ["テスト"], "blind_spots": "テスト用フィクスチャ。人格本文はダミー。", "validation": "fixture" },
+    { "id": "yuzu", "name": "柚木ユズ", "description": "テスト用フィクスチャ", "tags": ["テスト"], "blind_spots": "テスト用フィクスチャ。人格本文はダミー。", "validation": "fixture" }
+  ]
+}

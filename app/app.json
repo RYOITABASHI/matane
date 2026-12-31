@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "matane",
+    "slug": "oshi-persona",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#7C42E8",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.rebuildfactoryz.matane"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "./plugins/with-council-host",
+      "./plugins/with-hermes-linux-arm64",
+      "./plugins/with-build-cache"
+    ],
+    "scheme": "matane"
+  }
+}

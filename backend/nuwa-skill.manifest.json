@@ -1,0 +1,19 @@
+{
+  "supply_commit": "c40cebb",
+  "files": {
+    "LICENSE": "d0952e801d7484cc5344f41cc0378567d20a3c996b784eb97460287adde9ab37",
+    "SKILL.md": "8e2f6bf86201bba18fd39bbb181144382cb67ad71f9896f3d8dd7173c8843d39",
+    "references/about-author.md": "e13a14ee26c0946f837da353db8ddf2245733989683ad294928d52a49ffba27f",
+    "references/diagnose-playbook.md": "4bf56987f78c5704871eb43fffc210b442e0ee77107025266364a812cad4b05c",
+    "references/extraction-framework.md": "205d391f84481a27072c750e05df38e5021ff928e5c95200248ad4ae7ba2e604",
+    "references/fidelity-scorecard.md": "507c8c5e9fc183f4717a369242a9f5fdcae0e7bc2dd10cb47bcb6c252288ffce",
+    "references/research-playbook.md": "e1d39d250a7f6a2f623c3b9601c4debb85c88bfe446e43328368293fe12b1c47",
+    "references/skill-template.md": "ee4d08e8eeba3ef4fb908bd059ca6237a7fa427d46c5c9779fb90b1516fe6d92",
+    "references/special-cases.md": "08c9e3dc6fd756cf4ad5d835e510895613e19663b6ba71a9e50554846b4afde2",
+    "references/validation-playbook.md": "2da6308b517b648e33713d64b1470f58b3693c1d6b1f5f33ba4fde9822869d7a",
+    "scripts/download_subtitles.sh": "bf347291516d0b0b2506985306c7450cf8816c222546998b10801c3250cf5b17",
+    "scripts/merge_research.py": "65f7d4c5ed47a5dd70a8ffa0205615b4203ef0c63162cb376c42c70355b5cbe7",
+    "scripts/quality_check.py": "b270bbccfdd2c310ac5fcfd5cdf05ce62beb49f7285adafca85d714e91f457cd",
+    "scripts/srt_to_transcript.py": "3850d0c134d6c0b59c0f57c6231dcc8f9ff0b11d3482c326456eb1e7a31fec57"
+  }
+}

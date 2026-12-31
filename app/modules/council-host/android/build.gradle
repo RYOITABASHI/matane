@@ -1,0 +1,104 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.councilhost'
+version = '1.0.0'
+
+def appScripts = projectDir.toPath().resolve('../../../scripts').normalize().toFile()
+def backendDirectory = projectDir.toPath().resolve('../../../../backend').normalize().toFile()
+def facadeAssetsDir = projectDir.toPath().resolve('src/main/assets/council-facade').normalize().toFile()
+def launcherFiles = ['start.mjs', 'start-executor.mjs', 'cli-proxy.mjs', 'codex-login.mjs', 'package.json']
+// A plain File, not a Provider: the Android SourceSet API rejects Provider
+// instances, and the task dependency is carried explicitly by preBuild below.
+def generatedJniLibsDir = new File(layout.buildDirectory.get().asFile, 'generated/councilHost/jniLibs')
+def generatedPythonJniLibsDir = new File(layout.buildDirectory.get().asFile, 'generated/councilPython/jniLibs')
+def generatedPythonAssetsDir = new File(layout.buildDirectory.get().asFile, 'generated/councilPython/assets')
+
+def buildCouncilFacade = tasks.register('buildCouncilFacade', Exec) {
+  inputs.dir(new File(backendDirectory, 'src'))
+  inputs.dir(new File(backendDirectory, 'personas'))
+  inputs.files(
+    new File(backendDirectory, 'package.json'),
+    new File(backendDirectory, 'package-lock.json'),
+    new File(backendDirectory, 'tsconfig.json'),
+    new File(appScripts, 'build-council-facade.mjs'),
+    launcherFiles.collect { new File(facadeAssetsDir, it) }
+  )
+  outputs.dir(facadeAssetsDir)
+  commandLine 'node', new File(appScripts, 'build-council-facade.mjs')
+}
+
+def fetchCouncilNode = tasks.register('fetchCouncilNode', Exec) {
+  inputs.files(new File(appScripts, 'fetch-council-node.sh'), new File(appScripts, 'termux-node.lock'))
+  outputs.dir(generatedJniLibsDir)
+  commandLine 'bash', new File(appScripts, 'fetch-council-node.sh'), generatedJniLibsDir
+}
+
+def fetchCouncilPython = tasks.register('fetchCouncilPython', Exec) {
+  inputs.files(new File(appScripts, 'fetch-council-python.sh'), new File(appScripts, 'termux-python.lock'),
+    new File(appScripts, 'extract-deb.mjs'), new File(appScripts, 'elf-dynamic.mjs'),
+    new File(appScripts, 'bundle-python-runtime.mjs'))
+  outputs.dir(generatedPythonJniLibsDir)
+  outputs.dir(generatedPythonAssetsDir)
+  commandLine 'bash', new File(appScripts, 'fetch-council-python.sh'), generatedPythonJniLibsDir, generatedPythonAssetsDir
+}
+
+def generatedCodexJniLibsDir = new File(layout.buildDirectory.get().asFile, 'generated/councilCodex/jniLibs')
+// The pinned Codex model catalog is a generated facade asset (like the facade
+// tree itself): fetchCouncilCodex writes it beside the launchers and it is
+// covered by the facade version stamp, so it is never committed.
+def codexCatalogFile = new File(facadeAssetsDir, 'codex-models.json')
+def fetchCouncilCodex = tasks.register('fetchCouncilCodex', Exec) {
+  inputs.files(new File(appScripts, 'fetch-council-codex.sh'), new File(appScripts, 'codex.lock'),
+    new File(appScripts, 'codex-catalog.lock'), new File(appScripts, 'codex-catalog.mjs'))
+  outputs.dir(generatedCodexJniLibsDir)
+  outputs.file(codexCatalogFile)
+  commandLine 'bash', new File(appScripts, 'fetch-council-codex.sh'), generatedCodexJniLibsDir, codexCatalogFile
+}
+
+buildCouncilFacade.configure {
+  // refreshVersion hashes the whole facade asset tree into version.txt, which
+  // gates on-device redeployment; the catalog must exist before that runs.
+  dependsOn(fetchCouncilCodex)
+  inputs.files(codexCatalogFile, new File(appScripts, 'codex-catalog.lock'))
+}
+
+def verifyCouncilJniLibraryNames = tasks.register('verifyCouncilJniLibraryNames') {
+  dependsOn(fetchCouncilNode, fetchCouncilPython, fetchCouncilCodex)
+  doLast {
+    def generatedDirs = [
+      councilHost: generatedJniLibsDir,
+      councilPython: generatedPythonJniLibsDir,
+      councilCodex: generatedCodexJniLibsDir,
+    ]
+    def owners = [:].withDefault { [] }
+    generatedDirs.each { bundle, directory ->
+      fileTree(directory).matching { include '**/*.so' }.files.each { library ->
+        owners[library.name] << "${bundle}:${directory.toPath().relativize(library.toPath())}"
+      }
+    }
+    def collisions = owners.findAll { _, sources -> sources.size() > 1 }
+    if (!collisions.isEmpty()) {
+      def detail = collisions.collect { name, sources -> "  ${name}: ${sources.join(', ')}" }.sort().join('\n')
+      throw new GradleException("Duplicate generated jniLibs file names would break Android resource merging:\n${detail}")
+    }
+  }
+}
+
+android {
+  namespace 'expo.modules.councilhost'
+  sourceSets.main.jniLibs.srcDirs(generatedJniLibsDir, generatedPythonJniLibsDir, generatedCodexJniLibsDir)
+  sourceSets.main.assets.srcDir(generatedPythonAssetsDir)
+  // These are executable payloads and renamed runtime dependencies, not JNI libraries to strip.
+  packaging.jniLibs.keepDebugSymbols.add('**/libcouncil_*.so')
+}
+
+tasks.named('preBuild').configure {
+  dependsOn(buildCouncilFacade, verifyCouncilJniLibraryNames)
+}
+
+dependencies {
+  testImplementation 'junit:junit:4.13.2'
+}
